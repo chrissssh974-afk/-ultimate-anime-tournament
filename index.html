@@ -1,1896 +1,270 @@
-<!doctype html>
+from pathlib import Path
+
+html = r'''<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ultimate Anime Tournament — 20 Fighters</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Ultimate Anime Arena — 20 Fighters</title>
 <style>
-*{box-sizing:border-box}
-
-:root{
- --bg:#05070d;
- --panel:#0e1422;
- --line:#29364e;
- --text:#f5f7ff;
- --muted:#93a2bd;
- --gold:#ffd76a
-}
-
-body{
- margin:0;
- background:radial-gradient(circle at 50% -10%,#1d2d55 0,transparent 38%),#05070d;
- color:var(--text);
- font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif
-}
-
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#060914;--panel:#101727;--line:#26324b;--txt:#f5f7ff;--muted:#8f9bb5;--p1:#55b8ff;--p2:#ff5b8a;--gold:#ffd34e}
+html,body{margin:0;background:radial-gradient(circle at 50% 10%,#18213a 0,#070a13 45%,#03040a 100%);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100%;overflow-x:hidden}
 button,select{font:inherit}
-
-button{cursor:pointer}
-
-#app{
- max-width:1180px;
- margin:auto;
- padding:14px
-}
-
-header{
- margin-bottom:12px
-}
-
-h1{
- font-size:clamp(25px,6vw,48px);
- margin:0;
- font-weight:950
-}
-
-.sub{
- color:var(--muted);
- margin:4px 0
-}
-
-.panel{
- background:linear-gradient(180deg,#111a2aee,#090e18ee);
- border:1px solid var(--line);
- border-radius:22px;
- padding:14px;
- margin:12px 0;
- box-shadow:0 18px 60px #0007
-}
-
-.toolbar{
- display:flex;
- gap:8px;
- flex-wrap:wrap
-}
-
-button{
- border:1px solid #3b4b68;
- background:#18243a;
- color:#fff;
- padding:11px 14px;
- border-radius:12px;
- font-weight:850
-}
-
-button.main{
- background:linear-gradient(135deg,#5de3ff,#7564ff);
- border:0;
- color:#07101a
-}
-
-button.auto{
- background:#7c5cff
-}
-
-button:active{
- transform:scale(.97)
-}
-
-select{
- background:#080d16;
- color:#fff;
- border:1px solid #3c4c69;
- border-radius:12px;
- padding:11px;
- width:100%
-}
-
-.setup{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:10px
-}
-
-.pick{
- display:grid;
- grid-template-columns:1fr 80px;
- gap:8px;
- align-items:center
-}
-
-.mini{
- height:65px;
- border-radius:12px;
- display:grid;
- place-items:center;
- font-size:38px;
- background:radial-gradient(circle,var(--c),#08101b 65%)
-}
-
-#arena{
- position:relative;
- height:min(64vh,650px);
- min-height:480px;
- overflow:hidden;
- border-radius:24px;
- border:1px solid #394b68;
- background:linear-gradient(#162945 0,#08111f 62%,#16121a 100%);
- isolation:isolate
-}
-
-#arena:before{
- content:"";
- position:absolute;
- inset:0;
- background:
- radial-gradient(circle at 50% 38%,#8fb8ff1b,transparent 32%),
- linear-gradient(90deg,#0004,transparent 25%,transparent 75%,#0004);
- z-index:-3
-}
-
-.moon{
- position:absolute;
- top:52px;
- left:50%;
- width:100px;
- height:100px;
- transform:translateX(-50%);
- border-radius:50%;
- background:#dfeaff22;
- box-shadow:0 0 70px #9cc2ff33
-}
-
-.floor{
- position:absolute;
- left:-10%;
- right:-10%;
- bottom:-80px;
- height:210px;
- background:linear-gradient(#202b3e,#07090f);
- transform:perspective(380px) rotateX(58deg);
- border-top:1px solid #51617c;
- z-index:-1
-}
-
-.gridline{
- position:absolute;
- left:-20%;
- right:-20%;
- bottom:0;
- height:180px;
- background:
- repeating-linear-gradient(90deg,transparent 0 45px,#6a789222 46px 47px),
- repeating-linear-gradient(0deg,transparent 0 28px,#6a789222 29px 30px);
- transform:perspective(300px) rotateX(55deg);
- transform-origin:bottom;
- z-index:-1
-}
-
-.hud{
- position:absolute;
- top:12px;
- left:12px;
- right:12px;
- display:grid;
- grid-template-columns:1fr auto 1fr;
- gap:8px;
- z-index:15
-}
-
-.box{
- background:#050a12dd;
- border:1px solid #3b4b67;
- border-radius:13px;
- padding:8px
-}
-
-.right{
- text-align:right
-}
-
-.vs{
- color:var(--gold);
- font-weight:1000;
- font-size:20px
-}
-
-.hp,.ki{
- height:12px;
- background:#263147;
- border-radius:99px;
- overflow:hidden;
- margin-top:5px
-}
-
-.hp i,.ki i{
- display:block;
- height:100%;
- width:100%;
- transition:.25s
-}
-
-.hp i{
- background:linear-gradient(90deg,#55ffa7,#d8ff65)
-}
-
-.right .hp i{
- background:linear-gradient(90deg,#ff6a8d,#ffc45c);
- margin-left:auto
-}
-
-.ki i{
- background:linear-gradient(90deg,#6a7bff,#d48cff)
-}.fighter{
- position:absolute;
- bottom:100px;
- width:210px;
- height:250px;
- z-index:10
-}
-
-.p1{
- left:4%
-}
-
-.p2{
- right:4%;
- transform:scaleX(-1)
-}
-
-.avatar{
- position:relative;
- width:150px;
- height:225px;
- margin:auto;
- filter:drop-shadow(0 15px 20px #0008)
-}
-
-.glow{
- position:absolute;
- inset:-35px;
- border-radius:50%;
- background:radial-gradient(circle,var(--c) 0 7%,transparent 52%);
- opacity:.22;
- filter:blur(11px);
- animation:glow 1.2s infinite
-}
-
-.head{
- position:absolute;
- top:16px;
- left:52px;
- width:47px;
- height:47px;
- border-radius:50%;
- background:#e6b18e;
- border:3px solid #121a29;
- z-index:3
-}
-
-.hair{
- position:absolute;
- top:0;
- left:39px;
- width:75px;
- height:55px;
- background:var(--c);
- clip-path:polygon(
- 0 85%,
- 12% 20%,
- 30% 56%,
- 42% 0,
- 55% 47%,
- 72% 4%,
- 100% 72%,
- 76% 58%,
- 58% 90%,
- 35% 61%
- );
- z-index:4
-}
-
-.body{
- position:absolute;
- top:61px;
- left:39px;
- width:70px;
- height:95px;
- border-radius:19px;
- background:linear-gradient(135deg,var(--c),#263755);
- border:3px solid #101827
-}
-
-.arm{
- position:absolute;
- top:72px;
- width:18px;
- height:78px;
- border-radius:20px;
- background:#d79d82;
- transform-origin:top center
-}
-
-.arm.l{
- left:25px;
- transform:rotate(18deg)
-}
-
-.arm.r{
- right:18px;
- transform:rotate(-18deg)
-}
-
-.leg{
- position:absolute;
- top:148px;
- width:22px;
- height:78px;
- border-radius:20px;
- background:#26344e
-}
-
-.leg.l{
- left:51px
-}
-
-.leg.r{
- right:44px
-}
-
-.tag{
- position:absolute;
- bottom:-5px;
- left:50%;
- transform:translateX(-50%);
- white-space:nowrap;
- background:#050a12e8;
- border:1px solid #465673;
- border-radius:99px;
- padding:5px 9px;
- font-size:12px;
- font-weight:950
-}
-
-.p2 .tag{
- transform:translateX(-50%) scaleX(-1)
-}
-
-#fx{
- position:absolute;
- inset:0;
- z-index:30;
- pointer-events:none
-}
-
-.flash{
- position:absolute;
- inset:0;
- background:#fff;
- animation:flash .18s forwards
-}
-
-.beam{
- position:absolute;
- height:11px;
- width:280px;
- background:linear-gradient(
-  90deg,
-  transparent,
-  #fff,
-  var(--c),
-  transparent
- );
- filter:drop-shadow(0 0 15px var(--c));
- animation:beam .45s forwards
-}
-
-.orb{
- position:absolute;
- width:70px;
- height:70px;
- border-radius:50%;
- background:radial-gradient(
-  circle,
-  #fff,
-  var(--c),
-  transparent 70%
- );
- box-shadow:0 0 35px var(--c);
- animation:orb .65s forwards
-}
-
-.dmg{
- position:absolute;
- font-size:34px;
- font-weight:1000;
- text-shadow:0 3px 5px #000;
- animation:float .75s forwards
-}
-
-.ultimate{
- position:absolute;
- inset:0;
- display:grid;
- place-items:center;
- font-size:clamp(32px,9vw,78px);
- font-weight:1000;
- color:var(--gold);
- text-shadow:
-  0 0 25px #fff,
-  0 5px #000;
- animation:ult .9s forwards
-}
-
-.fighter.attack{
- animation:dash .42s
-}
-
-.fighter.hit{
- animation:shake .28s
-}
-
-.fighter.ko{
- animation:ko .8s forwards
-}
-
-.controls{
- position:absolute;
- left:10px;
- right:10px;
- bottom:10px;
- display:flex;
- justify-content:center;
- gap:7px;
- flex-wrap:wrap;
- z-index:40
-}
-
-.special{
- background:#b77cff
-}
-
-.heal{
- background:#69e4a0;
- color:#07150d
-}
-
-.ultbtn{
- background:linear-gradient(
-  135deg,
-  #ffbd55,
-  #ff6b7f
- );
- color:#190b0b
-}
-
-.log{
- height:105px;
- overflow:auto;
- font:12px ui-monospace,monospace;
- color:#b9c7dc;
- line-height:1.6
-}
-
-.roster{
- display:grid;
- grid-template-columns:
- repeat(auto-fill,minmax(180px,1fr));
- gap:8px;
- max-height:400px;
- overflow:auto
-}
-
-.fcard{
- background:#0a111d;
- border:1px solid #263650;
- border-radius:15px;
- padding:10px
-}
-
-.portrait{
- height:70px;
- border-radius:10px;
- display:grid;
- place-items:center;
- font-size:40px;
- background:
- radial-gradient(
-  circle,
-  var(--c),
-  #0a101b 65%
- )
-}
-
-@keyframes glow{
- 50%{
-  transform:scale(1.16);
-  opacity:.3
- }
-}
-
-@keyframes dash{
- 35%{
-  transform:translateX(90px)
- }
- 60%{
-  transform:
-   translateX(120px)
-   scale(1.08)
- }
-}
-
-@keyframes shake{
- 30%{
-  transform:translateX(-22px);
-  filter:brightness(2.2)
- }
-}
-
-@keyframes ko{
- to{
-  transform:
-   translateY(75px)
-   rotate(80deg);
-  opacity:.25
- }
-}
-
-@keyframes flash{
- to{
-  opacity:0
- }
-}
-
-@keyframes beam{
- from{
-  left:-300px;
-  top:52%;
-  opacity:0
- }
- 25%{
-  opacity:1
- }
- to{
-  left:100%;
-  top:30%;
-  opacity:0
- }
-}
-
-@keyframes orb{
- from{
-  left:20%;
-  top:52%;
-  transform:scale(.4)
- }
- 45%{
-  transform:scale(1.1)
- }
- to{
-  left:80%;
-  top:35%;
-  transform:scale(.2);
-  opacity:0
- }
-}
-
-@keyframes float{
- to{
-  transform:
-   translateY(-75px)
-   scale(1.15);
-  opacity:0
- }
-}
-
-@keyframes ult{
- 0%{
-  opacity:0;
-  transform:scale(.3)
- }
- 25%{
-  opacity:1;
-  transform:scale(1.08)
- }
- 100%{
-  opacity:0;
-  transform:scale(1.35)
- }
-}
-
-@media(max-width:700px){
-
- .setup{
-  grid-template-columns:1fr
- }
-
- .fighter{
-  width:160px;
-  transform:scale(.82)
- }
-
- .p1{
-  left:-2%
- }
-
- .p2{
-  right:-2%;
-  transform:
-   scaleX(-1)
-   scale(.82)
- }
-
- #arena{
-  min-height:500px
- }
-}
+.wrap{max-width:1200px;margin:auto;padding:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+h1{font-size:clamp(22px,5vw,40px);margin:0}
+.sub{color:var(--muted);font-size:12px}
+.panel{background:rgba(16,23,39,.88);border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 16px 50px #0008}
+#setup{display:grid;gap:10px}
+.selects{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:grid;gap:6px;color:var(--muted);font-size:12px}
+select,.uiBtn{background:#171f32;color:var(--txt);border:1px solid #34425e;border-radius:12px;padding:12px}
+.uiBtn{cursor:pointer}
+.uiBtn.primary{background:#2479e8;border-color:#55b8ff}
+.toggle{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.arena{position:relative;height:min(66vh,620px);min-height:430px;margin-top:12px;overflow:hidden;border-radius:22px;border:1px solid #303c59;background:
+linear-gradient(#0a1020aa,#0a1020aa),
+radial-gradient(circle at 50% 38%,#3b2760 0,#151a35 30%,#07101c 70%);
+}
+.arena:before{content:"";position:absolute;inset:0;background:
+linear-gradient(90deg,transparent 49.7%,#ffffff15 50%,transparent 50.3%),
+linear-gradient(0deg,#15213b 0 3%,transparent 3%);
+pointer-events:none}
+.floor{position:absolute;left:5%;right:5%;bottom:8%;height:32%;transform:perspective(300px) rotateX(58deg);transform-origin:bottom;border:1px solid #5a6b8d33;background:repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 50px),repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 38px)}
+.hud{position:absolute;top:12px;left:12px;right:12px;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;z-index:8}
+.hpbox{display:grid;gap:5px}.hpbox.right{text-align:right}
+.name{font-weight:800;font-size:14px}.bar{height:15px;background:#252c3b;border:1px solid #52607b;border-radius:20px;overflow:hidden}.fill{height:100%;transition:width .15s linear}
+.p1fill{background:linear-gradient(90deg,#1e75ff,#69dcff)}.p2fill{background:linear-gradient(90deg,#ff4e78,#ff9a63)}
+.energy{height:5px;background:#22293a;border-radius:10px;overflow:hidden}.efill{height:100%;background:linear-gradient(90deg,#9c5cff,#f7e06a);transition:width .15s}
+.timer{font-size:25px;font-weight:900;text-shadow:0 0 18px #fff8}
+.fighter{position:absolute;width:95px;height:160px;bottom:22%;z-index:5;transform-origin:center bottom;transition:filter .1s}
+.fighter.p1{left:17%}.fighter.p2{right:17%;transform:scaleX(-1)}
+.body{position:absolute;left:32px;top:48px;width:34px;height:78px;border-radius:18px 18px 10px 10px;background:linear-gradient(135deg,var(--c),#151a28);box-shadow:0 0 22px var(--c)}
+.head{position:absolute;left:29px;top:14px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#9aa5bd 12%,#283149 60%,#0b0f1a);box-shadow:0 0 15px var(--c)}
+.eye{position:absolute;top:27px;left:42px;width:9px;height:4px;border-radius:4px;background:#fff;box-shadow:0 0 8px #fff}
+.arm{position:absolute;top:61px;width:14px;height:58px;border-radius:12px;background:linear-gradient(var(--c),#111827);transform-origin:top center}
+.arm.a{left:22px;transform:rotate(24deg)}.arm.b{right:20px;transform:rotate(-24deg)}
+.leg{position:absolute;top:116px;width:15px;height:52px;border-radius:12px;background:#111827;border:2px solid color-mix(in srgb,var(--c),#000 40%)}.leg.a{left:30px}.leg.b{left:51px}
+.aura{position:absolute;inset:-45px;border-radius:50%;background:radial-gradient(circle,transparent 40%,var(--c) 42%,transparent 48%);opacity:.16;filter:blur(3px);animation:aura 1.4s ease-in-out infinite}
+@keyframes aura{50%{transform:scale(1.12);opacity:.3}}
+.fighter.attack{animation:attack .34s cubic-bezier(.2,.8,.2,1)}.fighter.hit{animation:hit .22s}
+.fighter.ultimate{animation:ultimate .8s}
+@keyframes attack{50%{transform:translateX(85px) scale(1.08)}}@keyframes hit{25%{transform:translateX(-25px) rotate(-8deg)}}
+@keyframes ultimate{20%{transform:scale(1.25);filter:brightness(2)}55%{transform:scale(1.08);filter:brightness(1.2)}}
+.p2.ultimate{animation-name:ultimateP2}.p2.attack{animation-name:attackP2}.p2.hit{animation-name:hitP2}
+@keyframes attackP2{50%{transform:translateX(-85px) scaleX(-1) scale(1.08)}}@keyframes hitP2{25%{transform:translateX(25px) scaleX(-1) rotate(8deg)}}@keyframes ultimateP2{20%{transform:scaleX(-1) scale(1.25);filter:brightness(2)}55%{transform:scaleX(-1) scale(1.08);filter:brightness(1.2)}}
+.fx{position:absolute;z-index:7;pointer-events:none;font-weight:1000;font-size:28px;animation:fx .55s ease-out forwards;text-shadow:0 0 15px currentColor}
+@keyframes fx{0%{transform:scale(.3);opacity:0}25%{opacity:1}100%{transform:scale(1.5) translateY(-35px);opacity:0}}
+.flash{position:absolute;inset:0;background:#fff;z-index:20;pointer-events:none;opacity:0}.flash.on{animation:flash .18s}
+@keyframes flash{0%{opacity:.6}100%{opacity:0}}
+.controls{position:absolute;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;z-index:10;pointer-events:none}
+.pad{display:flex;gap:7px;pointer-events:auto}.pad.right{flex-direction:row-reverse}
+.ctrl{width:52px;height:52px;border-radius:16px;border:1px solid #53627d;background:#111827dd;color:#fff;font-weight:800;box-shadow:0 5px 20px #0008}
+.ctrl.big{width:65px;height:65px;border-radius:50%;background:#202a42}
+.log{height:105px;overflow:auto;margin-top:10px;background:#080c15;border:1px solid #1e2a42;border-radius:12px;padding:8px;font:12px ui-monospace,monospace;color:#9eacc8}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tip{color:#94a0b9;font-size:12px;line-height:1.45;margin-top:8px}
+@media(max-width:700px){.selects{grid-template-columns:1fr}.arena{min-height:510px;height:70vh}.fighter.p1{left:8%}.fighter.p2{right:8%}.controls{bottom:8px}.ctrl{width:47px;height:47px}.ctrl.big{width:58px;height:58px}.hud{grid-template-columns:1fr auto 1fr}.timer{font-size:20px}}
 </style>
 </head>
-
 <body>
-
-<div id="app">
-
+<div class="wrap">
 <header>
-
-<div>
-
-<div style="
-color:#63e6ff;
-font-size:12px;
-font-weight:900;
-letter-spacing:2px
-">
-FAN GAME • 20 COMBATTANTS
-</div>
-
-<h1>
-⚡ Ultimate Anime Tournament
-</h1>
-
-<p class="sub">
-Combats animés • IA • Ki • techniques • ultimes • tournoi
-</p>
-
-</div>
-
+<div><h1>⚡ Ultimate Anime Arena</h1><div class="sub">20 combattants • 2 joueurs local • IA • animations de combat</div></div>
+<button class="uiBtn" id="resetTop">↻ Reset</button>
 </header>
 
-<div class="panel">
-
-<div class="toolbar">
-
-<button
-class="main"
-onclick="startTournament()">
-🏆 Tournoi automatique
-</button>
-
-<button
-class="auto"
-onclick="toggleAuto()">
-🤖 Auto ON/OFF
-</button>
-
-<button
-onclick="resetFight()">
-🔄 Nouveau duel
-</button>
-
+<section class="panel" id="setup">
+<div class="selects">
+<label>Joueur 1
+<select id="sel1"></select>
+</label>
+<label>Joueur 2
+<select id="sel2"></select>
+</label>
 </div>
-
+<label class="toggle"><input id="ai" type="checkbox" checked> Joueur 2 contrôlé par l'IA</label>
+<div class="actions">
+<button class="uiBtn primary" id="start">▶ Commencer le combat</button>
+<button class="uiBtn" id="auto">🤖 Automatisme: ON</button>
 </div>
+<div class="tip">Clavier : J = attaque, K = spécial, L = ultime, A/D = déplacement, W = saut. Pour mobile, utilise les boutons à l'écran. Le mode IA joue automatiquement le joueur 2.</div>
+</section>
 
-<div class="panel setup">
-
-<div class="pick">
-
-<select
-id="sel1"
-onchange="changePick()">
-</select>
-
-<div
-class="mini"
-id="mini1">
-</div>
-
-</div>
-
-<div class="pick">
-
-<select
-id="sel2"
-onchange="changePick()">
-</select>
-
-<div
-class="mini"
-id="mini2">
-</div>
-
-</div>
-
-</div><div class="panel">
-
-<div id="arena">
-
-<div class="moon"></div>
-
-<div class="gridline"></div>
-
+<section class="arena" id="arena">
 <div class="floor"></div>
-
-
 <div class="hud">
-
-<div class="box">
-
-<b id="name1"></b>
-
-<div class="hp">
-<i id="hp1"></i>
+<div class="hpbox"><div class="name" id="n1"></div><div class="bar"><div class="fill p1fill" id="hp1"></div></div><div class="energy"><div class="efill" id="en1"></div></div></div>
+<div class="timer" id="timer">60</div>
+<div class="hpbox right"><div class="name" id="n2"></div><div class="bar"><div class="fill p2fill" id="hp2"></div></div><div class="energy"><div class="efill" id="en2"></div></div></div>
 </div>
-
-<div class="ki">
-<i id="ki1"></i>
-</div>
-
-</div>
-
-
-<div class="vs">
-VS
-</div>
-
-
-<div class="box right">
-
-<b id="name2"></b>
-
-<div class="hp">
-<i id="hp2"></i>
-</div>
-
-<div class="ki">
-<i id="ki2"></i>
-</div>
-
-</div>
-
-</div>
-
-
-<div
-class="fighter p1"
-id="f1">
-
-<div class="avatar">
-
-<div class="glow"></div>
-
-<div class="hair"></div>
-
-<div class="head"></div>
-
-<div class="body"></div>
-
-<div class="arm l"></div>
-
-<div class="arm r"></div>
-
-<div class="leg l"></div>
-
-<div class="leg r"></div>
-
-</div>
-
-<div
-class="tag"
-id="tag1">
-</div>
-
-</div>
-
-
-<div
-class="fighter p2"
-id="f2">
-
-<div class="avatar">
-
-<div class="glow"></div>
-
-<div class="hair"></div>
-
-<div class="head"></div>
-
-<div class="body"></div>
-
-<div class="arm l"></div>
-
-<div class="arm r"></div>
-
-<div class="leg l"></div>
-
-<div class="leg r"></div>
-
-</div>
-
-<div
-class="tag"
-id="tag2">
-</div>
-
-</div>
-
-
-<div id="fx"></div>
-
-
+<div class="fighter p1" id="f1"><div class="aura"></div><div class="head"></div><div class="eye"></div><div class="body"></div><div class="arm a"></div><div class="arm b"></div><div class="leg a"></div><div class="leg b"></div></div>
+<div class="fighter p2" id="f2"><div class="aura"></div><div class="head"></div><div class="eye"></div><div class="body"></div><div class="arm a"></div><div class="arm b"></div><div class="leg a"></div><div class="leg b"></div></div>
+<div class="flash" id="flash"></div>
 <div class="controls">
-
-<button
-onclick="playerAction('basic')">
-👊 Coup
-</button>
-
-<button
-class="special"
-onclick="playerAction('special')">
-💥 Technique
-</button>
-
-<button
-class="ultbtn"
-onclick="playerAction('ultimate')">
-🌌 ULTIME
-</button>
-
-<button
-class="heal"
-onclick="playerAction('heal')">
-✨ Soin/Ki
-</button>
-
+<div class="pad">
+<button class="ctrl" data-p="1" data-a="left">◀</button><button class="ctrl" data-p="1" data-a="right">▶</button><button class="ctrl" data-p="1" data-a="jump">⬆</button>
 </div>
-
+<div class="pad right">
+<button class="ctrl big" data-p="1" data-a="attack">⚔️</button><button class="ctrl big" data-p="1" data-a="special">⚡</button><button class="ctrl big" data-p="1" data-a="ult">💥</button>
 </div>
-
 </div>
-
-
-<div class="panel">
-
-<b>📜 Journal</b>
-
-<div
-class="log"
-id="log">
+</section>
+<div class="actions">
+<button class="uiBtn" id="pause">⏸ Pause</button>
+<button class="uiBtn" id="new">🎲 Nouveau duel</button>
 </div>
-
+<div class="log" id="log"></div>
 </div>
-
-
-<div class="panel">
-
-<b>🎭 Les 20 combattants</b>
-
-<div
-class="roster"
-id="roster">
-</div>
-
-</div>
-
-</div>
-
 
 <script>
-
 const fighters=[
-{
-name:"Rimuru Tempest",
-short:"Rimuru",
-icon:"💧",
-ability:"Adaptation / Predator / Absolute Defense",
-power:100,
-color:"#62e6ff"
-},
-
-{
-name:"Featherine",
-short:"Featherine",
-icon:"📖",
-ability:"Reality / Narrative Rewrite",
-power:99,
-color:"#d59bff"
-},
-
-{
-name:"Hajun",
-short:"Hajun",
-icon:"☠️",
-ability:"Taikyoku / Law of Destruction",
-power:98,
-color:"#ff5378"
-},
-
-{
-name:"Kami Tenchi",
-short:"Kami Tenchi",
-icon:"🌌",
-ability:"Transcendent Existence",
-power:97,
-color:"#d9e7ff"
-},
-
-{
-name:"Yogiri Takatou",
-short:"Yogiri",
-icon:"👁️",
-ability:"Instant Death",
-power:96,
-color:"#b8c5d9"
-},
-
-{
-name:"Anos Voldigoad",
-short:"Anos",
-icon:"🔮",
-ability:"Source / Venuzdonoa",
-power:91,
-color:"#b56cff"
-},
-
-{
-name:"Yhwach",
-short:"Yhwach",
-icon:"♟️",
-ability:"The Almighty",
-power:86,
-color:"#e6d27a"
-},
-
-{
-name:"Akuto Sai",
-short:"Akuto",
-icon:"🜏",
-ability:"Reality Manipulation",
-power:83,
-color:"#8c72ff"
-},
-
-{
-name:"Madoka Kaname",
-short:"Madoka",
-icon:"🌸",
-ability:"Law of Cycles",
-power:79,
-color:"#ff9bd0"
-},
-
-{
-name:"Anti-Spiral",
-short:"Anti-Spiral",
-icon:"🌀",
-ability:"Cosmic / Probability Control",
-power:75,
-color:"#a15cff"
-},
-
-{
-name:"Zeno",
-short:"Zeno",
-icon:"✨",
-ability:"Erasure",
-power:71,
-color:"#7deaff"
-},
-
-{
-name:"Goku",
-short:"Goku",
-icon:"⚡",
-ability:"Ultra Instinct / Kamehameha",
-power:60,
-color:"#ffb33e"
-},
-
-{
-name:"Saitama",
-short:"Saitama",
-icon:"👊",
-ability:"Serious Punch",
-power:57,
-color:"#ffd34d"
-},
-
-{
-name:"Giorno (GER)",
-short:"Giorno",
-icon:"🌟",
-ability:"Return to Zero",
-power:54,
-color:"#ffe45c"
-},
-
-{
-name:"Sinbad",
-short:"Sinbad",
-icon:"🔱",
-ability:"Djinn Equip",
-power:51,
-color:"#45d4c2"
-},
-
-{
-name:"Kaguya",
-short:"Kaguya",
-icon:"🌙",
-ability:"Dimensions / Truth-Seeking",
-power:45,
-color:"#e6baff"
-},
-
-{
-name:"Aizen",
-short:"Aizen",
-icon:"🪞",
-ability:"Kyoka Suigetsu",
-power:40,
-color:"#a8c7ff"
-},
-
-{
-name:"Sukuna",
-short:"Sukuna",
-icon:"🔥",
-ability:"Malevolent Shrine",
-power:34,
-color:"#ff665e"
-},
-
-{
-name:"Madara",
-short:"Madara",
-icon:"🌀",
-ability:"Rinnegan / Susanoo",
-power:31,
-color:"#e99d8e"
-},
-
-{
-name:"Kaido",
-short:"Kaido",
-icon:"🐉",
-ability:"Haki / Dragon Form",
-power:28,
-color:"#7fc5ff"
-}
+["Rimuru Tempest","💧","#65d8ff",92,18,32,["Slime Dash","Predation","Raphael Burst"]],
+["Featherine","#b38cff", "#b38cff",95,17,35,["Rewrite","Witch Pulse","Creator's Script"]],
+["Hajun","☠️","#ff4d6d",100,20,38,["Void Fist","Law Break","Taikyoku"]],
+["Kami Tenchi","🌌","#d7e5ff",100,19,40,["Dimension","Supreme Wave","Transcendence"]],
+["Yogiri Takatou","⚫","#a7a7ff",96,18,36,["Instant End","Null Step","Death Absolute"]],
+["Anos Voldigoad","👑","#a06cff",94,21,36,["Demon Blade","Venuzdonoa","Source Destruction"]],
+["Yhwach","👁️","#ffd45c",93,19,37,["Heilig Pfeil","Future Shift","Almighty"]],
+["Akuto Sai","🔥","#ff9a3d",91,22,39,["Demon Ray","Law Edit","Demon King"]],
+["Madoka Kaname","🌸","#ff9ed0",88,17,38,["Arrow Rain","Soul Light","Law of Cycles"]],
+["Anti-Spiral","🌀","#8d8dff",97,20,39,["Spiral Shot","Multiverse","Infinity Drill"]],
+["Zeno","✨","#ffe66b",98,18,40,["Erase","Cosmic Palm","Omni Erase"]],
+["Goku","🥋","#55b8ff",90,23,35,["Kamehameha","Instant Strike","Ultra Instinct"]],
+["Saitama","👊","#ffd35a",96,28,34,["Serious Punch","Consecutive","Serious Series"]],
+["Giorno (GER)","🌟","#e9d35a",89,20,39,["Gold Rush","Return","Requiem"]],
+["Sinbad","⚔️","#68e0ff",92,21,37,["Djinn Slash","Baal","Sacred Palace"]],
+["Kaguya","🌙","#d6b6ff",91,20,38,["Bone Rush","Dimension","Expansive Truth"]],
+["Aizen","🦋","#8b9cff",90,22,36,["Flash Step","Kyoka","Black Coffin"]],
+["Sukuna","🩸","#ff526e",92,24,35,["Dismantle","Cleave","Malevolent Shrine"]],
+["Madara","🔥","#ff7a55",93,23,36,["Gunbai","Susanoo","Infinite Tsukuyomi"]],
+["Kaido","🐉","#67a8ff",97,27,34,["Thunder Bagua","Dragon Roar","Boro Breath"]]
 ];
 
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+fighters.forEach((f,i)=>{const o=document.createElement("option");o.value=i;o.textContent=(i+1)+". "+f[0];$("#sel1").append(o);const q=o.cloneNode(true);$("#sel2").append(q)});
+$("#sel1").value=0;$("#sel2").value=11;
 
-let A=100;
-let B=100;
+let state={running:false,paused:false,auto:true,t:60,p1:null,p2:null,keys:{},raf:0,last:0};
 
-let KA=0;
-let KB=0;
-
-let over=false;
-
-let auto=false;
-
-let timer=null;
-
-
-const $=id=>
-document.getElementById(id);
-
-
-function fill(){
-
-$("sel1").innerHTML=
-fighters.map(
-(f,i)=>
-`<option value="${i}">
-#${i+1} ${f.name}
-</option>`
-).join("");
-
-
-$("sel2").innerHTML=
-fighters.map(
-(f,i)=>
-`<option value="${i}">
-#${i+1} ${f.name}
-</option>`
-).join("");
-
-
-$("sel1").value=0;
-
-$("sel2").value=19;
-
-
-$("roster").innerHTML=
-fighters.map(
-(f,i)=>
-`
-<div class="fcard">
-
-<div
-class="portrait"
-style="--c:${f.color}">
-${f.icon}
-</div>
-
-<b>
-#${i+1} ${f.name}
-</b>
-
-<div
-style="
-color:#8fa0bc;
-font-size:11px">
-${f.ability}
-</div>
-
-</div>
-`
-).join("");
-
-
-changePick();
-
+function fighterState(idx,side){
+ const f=fighters[idx];
+ return {idx,side,name:f[0],color:f[2],hp:100,energy:100,x:side===1?18:82,y:0,vy:0,cool:0,special:0};
 }
-
-
-function pick(n){
-
-return fighters[
-Number(
-$(n===1?"sel1":"sel2").value
-)
-];
-
+function log(s){const el=$("#log");el.innerHTML+=`<div>${new Date().toLocaleTimeString()} — ${s}</div>`;el.scrollTop=el.scrollHeight}
+function setF(el,s){
+ el.style.setProperty("--c",s.color);
+ el.style.left=`calc(${s.x}% - 48px)`;
+ el.style.bottom=`calc(22% + ${s.y}px)`;
 }
-
-
-function changePick(){
-
-const a=pick(1);
-
-const b=pick(2);
-
-
-$("name1").textContent=
-a.name;
-
-$("name2").textContent=
-b.name;
-
-
-$("tag1").textContent=
-a.name;
-
-$("tag2").textContent=
-b.name;
-
-
-$("mini1").textContent=
-a.icon;
-
-$("mini2").textContent=
-b.icon;
-
-
-$("mini1").style
-.setProperty(
-"--c",
-a.color
-);
-
-
-$("mini2").style
-.setProperty(
-"--c",
-b.color
-);
-
-
-$("f1").style
-.setProperty(
-"--c",
-a.color
-);
-
-
-$("f2").style
-.setProperty(
-"--c",
-b.color
-);
-
-
-resetFight();
-
+function render(){
+ const a=state.p1,b=state.p2;
+ if(!a||!b)return;
+ $("#n1").textContent=a.name;$("#n2").textContent=b.name;
+ $("#hp1").style.width=a.hp+"%";$("#hp2").style.width=b.hp+"%";
+ $("#en1").style.width=a.energy+"%";$("#en2").style.width=b.energy+"%";
+ $("#timer").textContent=Math.ceil(state.t);
+ setF($("#f1"),a);setF($("#f2"),b);
 }
-
-
-function bars(){
-
-$("hp1").style.width=
-A+"%";
-
-$("hp2").style.width=
-B+"%";
-
-
-$("ki1").style.width=
-KA+"%";
-
-$("ki2").style.width=
-KB+"%";
-
+function fx(text,x,y,color="#fff"){
+ const e=document.createElement("div");e.className="fx";e.textContent=text;e.style.left=x+"%";e.style.top=y+"%";e.style.color=color;
+ $("#arena").appendChild(e);setTimeout(()=>e.remove(),600);
 }
-
-
-function log(t){
-
-$("log").innerHTML=
-t+
-"<br>"+
-$("log").innerHTML;
-
+function flash(){const f=$("#flash");f.classList.remove("on");void f.offsetWidth;f.classList.add("on")}
+function anim(side,type){
+ const e=side===1?$("#f1"):$("#f2");e.classList.remove("attack","hit","ultimate");void e.offsetWidth;e.classList.add(type);setTimeout(()=>e.classList.remove(type),850);
 }
-
-
-function gain(side,n){
-
-if(side===1){
-
-KA=Math.min(
-100,
-KA+n
-);
-
-}else{
-
-KB=Math.min(
-100,
-KB+n
-);
-
+function hit(att,def,damage,label){
+ def.hp=Math.max(0,def.hp-damage);def.energy=Math.min(100,def.energy+8);att.energy=Math.min(100,att.energy+6);
+ anim(att.side,"attack");anim(def.side,"hit");flash();
+ const xx=(att.x+def.x)/2;fx(label,xx,42,att.color);
+ log(`${att.name} utilise ${label} : -${damage} PV`);
+ if(def.hp<=0)finish(att);
 }
-
+function normal(att,def){
+ if(att.cool>0||!state.running||state.paused)return;
+ att.cool=.42;
+ const dist=Math.abs(att.x-def.x);
+ if(dist<18){hit(att,def,fighters[att.idx][4],fighters[att.idx][6][0])}
+ else {att.x+=att.side===1?3:-3;anim(att.side,"attack");fx("⚡",att.x,48,att.color)}
 }
-
-
-function fx(
-target,
-dmg,
-kind="hit"
-){
-
-const el=$(target);
-
-
-el.classList.remove(
-"hit",
-"attack"
-);
-
-void el.offsetWidth;
-
-
-el.classList.add(
-kind
-);
-
-
-const ar=
-$("arena")
-.getBoundingClientRect();
-
-
-const r=
-el.getBoundingClientRect();
-
-
-const d=
-document.createElement(
-"div"
-);
-
-
-d.className="dmg";
-
-
-d.textContent=
-dmg>0 ?
-"-"+dmg :
-"+"+(-dmg);
-
-
-d.style.left=
-(r.left-ar.left+70)
-+"px";
-
-
-d.style.top=
-(r.top-ar.top+55)
-+"px";
-
-
-d.style.color=
-dmg<0 ?
-"#69e4a0" :
-"#fff";
-
-
-$("fx").append(d);
-
-
-if(dmg>0){
-
-const beam=
-document.createElement(
-"div"
-);
-
-beam.className="beam";
-
-
-beam.style.setProperty(
-"--c",
-el.style.getPropertyValue(
-"--c"
-) ||
-"#fff"
-);
-
-
-$("fx").append(
-beam
-);
-
-
-const fl=
-document.createElement(
-"div"
-);
-
-fl.className="flash";
-
-
-$("fx").append(
-fl
-);
-
-
-setTimeout(
-()=>{
-beam.remove();
-fl.remove();
-},
-600
-);
-
+function special(att,def){
+ if(att.cool>0||att.energy<25||!state.running||state.paused)return;
+ att.cool=.75;att.energy-=25;
+ const dist=Math.abs(att.x-def.x);
+ if(dist<32)hit(att,def,fighters[att.idx][5],fighters[att.idx][6][1]);else fx("✦",att.x,43,att.color);
 }
-
-
-setTimeout(
-()=>d.remove(),
-850
-);
-
+function ultimate(att,def){
+ if(att.cool>0||att.energy<100||!state.running||state.paused)return;
+ att.cool=1.4;att.energy=0;anim(att.side,"ultimate");flash();
+ const dist=Math.abs(att.x-def.x);
+ fx("ULTIME",att.side===1?62:28,34,att.color);
+ if(dist<45)hit(att,def,fighters[att.idx][4]+fighters[att.idx][5]+12,fighters[att.idx][6][2]);
+ else log(`${att.name} déclenche son ultime, mais l'adversaire esquive !`);
 }
-
-
-function ultimateBanner(name){
-
-const u=
-document.createElement(
-"div"
-);
-
-u.className=
-"ultimate";
-
-u.textContent=
-name+
-" — ULTIME !";
-
-
-$("fx").append(u);
-
-
-setTimeout(
-()=>u.remove(),
-950
-);
-
+function move(s,dir,dt){
+ s.x+=dir*dt*18;s.x=Math.max(5,Math.min(95,s.x));
 }
-
-
-function playerAction(type){
-
-if(over)
-return;
-
-
-const p=
-pick(1);
-
-
-if(type==="heal"){
-
-const n=
-12+
-Math.floor(
-Math.random()*10
-);
-
-
-A=Math.min(
-100,
-A+n
-);
-
-
-gain(1,12);
-
-
-log(
-"✨ "+
-p.name+
-" récupère "+
-n+
-" PV et charge son Ki."
-);
-
-
-bars();
-
-return nextAI();
-
+function jump(s){if(s.y===0){s.vy=470}}
+function updateAI(dt){
+ const a=state.p2,o=state.p1;if(!a||!o)return;
+ const d=o.x-a.x;
+ if(Math.abs(d)>16)move(a,Math.sign(d),dt);
+ else if(Math.random()<dt*3)normal(a,o);
+ if(a.energy>=25&&Math.random()<dt*1.1)special(a,o);
+ if(a.energy>=100&&Math.random()<dt*.45)ultimate(a,o);
 }
-
-
-let dmg;
-
-
-if(type==="ultimate"){
-
-if(KA<100){
-
-log(
-"⚡ Ki insuffisant pour l'ultime."
-);
-
-return;
-
+function tick(t){
+ if(!state.running){state.raf=requestAnimationFrame(tick);return}
+ if(!state.last)state.last=t;
+ const dt=Math.min(.05,(t-state.last)/1000);state.last=t;
+ if(!state.paused){
+   state.t-=dt;
+   [state.p1,state.p2].forEach(s=>{s.cool=Math.max(0,s.cool-dt);s.energy=Math.min(100,s.energy+dt*2);if(s.y>0||s.vy){s.y+=s.vy*dt;s.vy-=1100*dt;if(s.y<=0){s.y=0;s.vy=0}}});
+   const p1=state.p1,p2=state.p2;
+   if($("#ai").checked&&state.auto)updateAI(dt);
+   if(state.keys.a)move(p1,-1,dt);if(state.keys.d)move(p1,1,dt);
+   if(state.keys.ArrowLeft)move(p2,-1,dt);if(state.keys.ArrowRight)move(p2,1,dt);
+   if(state.t<=0){finish(p1.hp>=p2.hp?p1:p2)}
+   render();
+ }
+ state.raf=requestAnimationFrame(tick);
 }
-
-
-KA=0;
-
-
-dmg=
-p.power+
-Math.floor(
-25+
-p.power*.35
-);
-
-
-ultimateBanner(
-p.name
-);
-
-
-}else if(
-type==="special"
-){
-
-dmg=
-p.power+
-10+
-Math.floor(
-Math.random()*9
-);
-
-gain(1,25);
-
-
-}else{
-
-dmg=
-p.power-
-4+
-Math.floor(
-Math.random()*10
-);
-
-gain(1,14);
-
+function finish(winner){
+ if(!state.running)return;
+ state.running=false;render();log(`🏆 ${winner.name} gagne le combat !`);
+ setTimeout(()=>alert("🏆 Victoire de "+winner.name+" !"),80);
 }
-
-
-B=Math.max(
-0,
-B-dmg
-);
-
-
-fx(
-"f1",
-0,
-"attack"
-);
-
-
-fx(
-"f2",
-dmg
-);
-
-
-log(
-"🔵 "+
-p.name+
-" utilise "+
-(
-type==="basic"
-?
-"un coup"
-:
-type==="special"
-?
-"une technique spéciale"
-:
-"son ULTIME"
-)+
-" : -"+
-dmg+
-" PV."
-);
-
-
-bars();
-
-
-if(B<=0)
-return win(p.name);
-
-
-nextAI();
-
+function start(){
+ state={...state,running:true,paused:false,t:60,last:0,p1:fighterState(+$("#sel1").value,1),p2:fighterState(+$("#sel2").value,2)};
+ log(`⚔️ ${state.p1.name} VS ${state.p2.name}`);
+ render();
 }
-
-
-function nextAI(){
-
-if(over)
-return;
-
-
-clearTimeout(timer);
-
-
-timer=
-setTimeout(
-ai,
-auto ?
-450 :
-800
-);
-
+function action(side,a){
+ if(!state.running||state.paused)return;
+ const me=side===1?state.p1:state.p2,op=side===1?state.p2:state.p1;
+ if(a==="left")move(me,-1,.18);if(a==="right")move(me,1,.18);if(a==="jump")jump(me);
+ if(a==="attack")normal(me,op);if(a==="special")special(me,op);if(a==="ult")ultimate(me,op);render();
 }
-
-
-function ai(){
-
-if(over)
-return;
-
-
-const p=
-pick(2);
-
-
-let type;
-
-
-if(
-KB>=100 &&
-Math.random()<.72
-){
-
-type="ultimate";
-
-}else{
-
-type=
-Math.random()<.38
-?
-"special"
-:
-"basic";
-
-}
-
-
-let dmg;
-
-
-if(
-type==="ultimate"
-){
-
-KB=0;
-
-
-dmg=
-p.power+
-Math.floor(
-25+
-p.power*.3
-);
-
-
-ultimateBanner(
-p.name
-);
-
-
-}else if(
-type==="special"
-){
-
-dmg=
-p.power+
-9+
-Math.floor(
-Math.random()*8
-);
-
-
-gain(
-2,
-24
-);
-
-
-}else{
-
-dmg=
-p.power-
-5+
-Math.floor(
-Math.random()*9
-);
-
-
-gain(
-2,
-15
-);
-
-}
-
-
-A=Math.max(
-0,
-A-dmg
-);
-
-
-fx(
-"f2",
-0,
-"attack"
-);
-
-
-fx(
-"f1",
-dmg
-);
-
-
-log(
-"🔴 "+
-p.name+
-" lance "+
-(
-type==="ultimate"
-?
-"son ULTIME"
-:
-type==="special"
-?
-"une technique"
-:
-"une attaque"
-)+
-" : -"+
-dmg+
-" PV."
-);
-
-
-bars();
-
-
-if(A<=0)
-return win(p.name);
-
-
-if(auto)
-playerAuto();
-
-}function playerAuto(){
-
-if(!auto || over)
-return;
-
-
-clearTimeout(timer);
-
-
-timer=
-setTimeout(
-()=>{
-
-const r=
-Math.random();
-
-
-if(
-KA>=100 &&
-r<.65
-){
-
-playerAction(
-"ultimate"
-);
-
-}else{
-
-playerAction(
-r<.35
-?
-"special"
-:
-"basic"
-);
-
-}
-
-},
-450
-);
-
-}
-
-
-function toggleAuto(){
-
-auto=!auto;
-
-
-log(
-auto
-?
-"🤖 AUTOMATISME ACTIVÉ"
-:
-"🛑 AUTOMATISME DÉSACTIVÉ"
-);
-
-
-if(
-auto &&
-!over
-){
-
-playerAuto();
-
-}
-
-}
-
-
-function win(name){
-
-over=true;
-
-
-clearTimeout(timer);
-
-
-const loser=
-name===pick(1).name
-?
-"f2"
-:
-"f1";
-
-
-$(loser)
-.classList.add("ko");
-
-
-ultimateBanner(
-"🏆 VICTOIRE : "+name
-);
-
-
-log(
-"🏆 "+
-name+
-" remporte le duel !"
-);
-
-}
-
-
-function resetFight(){
-
-clearTimeout(timer);
-
-
-A=100;
-B=100;
-
-KA=0;
-KB=0;
-
-over=false;
-
-
-bars();
-
-
-$("f1")
-.classList.remove("ko");
-
-
-$("f2")
-.classList.remove("ko");
-
-
-$("fx").innerHTML="";
-
-
-$("log").textContent=
-"⚔️ Nouveau duel. "+
-pick(1).name+
-" VS "+
-pick(2).name;
-
-
-if(auto)
-playerAuto();
-
-}
-
-
-fill();
-
+$$(".ctrl").forEach(b=>{["pointerdown","touchstart"].forEach(ev=>b.addEventListener(ev,e=>{e.preventDefault();action(+b.dataset.p,b.dataset.a)},{passive:false}))});
+document.addEventListener("keydown",e=>{
+ state.keys[e.key]=true;
+ if(e.repeat)return;
+ if(e.key==="j")action(1,"attack");if(e.key==="k")action(1,"special");if(e.key==="l")action(1,"ult");if(e.key==="w")action(1,"jump");
+ if(e.key==="ArrowDown")action(2,"attack");if(e.key==="Enter")action(2,"special");if(e.key==="Shift")action(2,"ult");if(e.key==="ArrowUp")action(2,"jump");
+});
+document.addEventListener("keyup",e=>state.keys[e.key]=false);
+$("#start").onclick=start;
+$("#resetTop").onclick=()=>{state.running=false;$("#log").innerHTML="";start()};
+$("#new").onclick=()=>{const a=Math.floor(Math.random()*20),b=(a+1+Math.floor(Math.random()*19))%20;$("#sel1").value=a;$("#sel2").value=b;start()};
+$("#pause").onclick=()=>{state.paused=!state.paused;$("#pause").textContent=state.paused?"▶ Reprendre":"⏸ Pause"};
+$("#auto").onclick=()=>{state.auto=!state.auto;$("#auto").textContent="🤖 Automatisme: "+(state.auto?"ON":"OFF")};
+start();requestAnimationFrame(tick);
 </script>
-
 </body>
-</html>
+</html>'''
+
+path=Path("/mnt/data/index_ultimate_20_fighters.html")
+path.write_text(html,encoding="utf-8")
+print(path)
