@@ -1,227 +1,1365 @@
-doctype html>
+<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ultimate Anime Tournament</title>
+
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080b16;color:#f4f6ff;font-family:Arial,sans-serif}
-header{padding:28px 16px;text-align:center;background:linear-gradient(135deg,#111936,#170d2c)}
-h1{margin:0;font-size:clamp(28px,6vw,52px)}p{color:#aeb8d5}.app{max-width:1100px;margin:auto;padding:16px}
-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
-button,select{padding:11px 14px;border-radius:10px;border:1px solid #394467;background:#171e35;color:white;font-weight:bold}
-button{cursor:pointer}button.main{background:#714cff;border-color:#8b70ff}button:hover{filter:brightness(1.2)}
-.page{display:none}.page.active{display:block}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.card{background:#11172a;border:1px solid #2d3859;border-radius:15px;padding:15px}
-.rank{color:#63dfff;font-size:12px;font-weight:bold}.name{font-size:20px;font-weight:bold;margin:5px 0 8px}
-.bar{height:9px;background:#29314a;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#7655ff,#2de1ff)}
-.center{text-align:center}.bracket{display:flex;gap:12px;overflow:auto;padding-bottom:10px}.round{min-width:210px;flex:1}.round h3{text-align:center}
-.match{background:#11172a;border:1px solid #303b5d;border-radius:12px;padding:12px;margin-bottom:12px}
-.match div{padding:5px}.win{color:#65f0ae}.lose{color:#ff6d87}.muted{color:#8d99b8;font-size:13px}
-.arena{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:12px;align-items:center}
-.fighter{text-align:center;background:#11172a;border:1px solid #303b5d;border-radius:18px;padding:18px}
-.icon{font-size:48px}.hp{height:15px;background:#2a3148;border-radius:99px;overflow:hidden;margin:12px 0}.hp i{display:block;height:100%;background:#38dfa0}
-.log{height:260px;overflow:auto;background:#050810;border:1px solid #252e49;border-radius:12px;padding:10px;font-family:monospace;font-size:13px}
-.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:15px 0}
-@media(max-width:750px){.arena{grid-template-columns:1fr}.bracket{display:block}.round{min-width:0}}
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:#060912;
+  color:#f5f7ff;
+  font-family:system-ui,sans-serif
+}
+
+#app{
+  max-width:900px;
+  margin:auto;
+  padding:14px
+}
+
+h1{
+  margin:0 0 12px
+}
+
+.panel{
+  background:#101827;
+  border:1px solid #33425c;
+  border-radius:20px;
+  padding:14px;
+  margin:12px 0
+}
+
+.setup{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px
+}
+
+.card{
+  background:#0a111e;
+  padding:12px;
+  border-radius:15px
+}
+
+select,button{
+  font:inherit;
+  border-radius:12px;
+  padding:12px
+}
+
+select{
+  width:100%;
+  background:#070c14;
+  color:white;
+  border:1px solid #40506c
+}
+
+.preview{
+  height:90px;
+  display:grid;
+  place-items:center;
+  font-size:55px
+}
+
+.btn{
+  border:0;
+  font-weight:800;
+  background:#61ddff;
+  color:#07101b
+}
+
+.arena{
+  position:relative;
+  height:560px;
+  min-height:400px;
+  overflow:hidden;
+  border-radius:22px;
+  border:1px solid #40506c;
+  background:linear-gradient(#172b49,#08101c 62%,#17131d)
+}
+
+.moon{
+  position:absolute;
+  top:45px;
+  left:50%;
+  width:85px;
+  height:85px;
+  transform:translateX(-50%);
+  border-radius:50%;
+  background:#dce9ff33;
+  box-shadow:0 0 50px #8eb5ff55
+}
+
+.ground{
+  position:absolute;
+  bottom:-70px;
+  left:-5%;
+  width:110%;
+  height:170px;
+  background:linear-gradient(#1c2638,#070a10);
+  transform:perspective(300px) rotateX(55deg);
+  border-top:1px solid #4c5a73
+}
+
+.hud{
+  position:absolute;
+  z-index:5;
+  top:12px;
+  left:12px;
+  right:12px;
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  gap:8px
+}
+
+.hpbox{
+  background:#070c14dd;
+  padding:8px;
+  border-radius:12px;
+  border:1px solid #3b4a64
+}
+
+.hp{
+  height:13px;
+  background:#263147;
+  border-radius:20px;
+  overflow:hidden
+}
+
+.hp i{
+  display:block;
+  height:100%;
+  width:100%;
+  background:#61ff9b;
+  transition:.25s
+}
+
+.right{
+  text-align:right
+}
+
+.right .hp i{
+  margin-left:auto;
+  background:#ff6688
+}
+
+.vs{
+  font-weight:1000;
+  color:#ffd86a
+}
+
+.fighter{
+  position:absolute;
+  bottom:95px;
+  width:150px;
+  height:190px;
+  z-index:4
+}
+
+.p1{
+  left:9%;
+  color:#61ddff
+}
+
+.p2{
+  right:9%;
+  color:#ff6688;
+  transform:scaleX(-1)
+}
+
+.body{
+  position:relative;
+  width:95px;
+  height:155px;
+  margin:auto
+}
+
+.aura{
+  position:absolute;
+  inset:-30px;
+  border-radius:50%;
+  background:radial-gradient(circle,currentColor,transparent 60%);
+  opacity:.18;
+  animation:pulse 1s infinite
+}
+
+.head{
+  position:absolute;
+  top:5px;
+  left:29px;
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  background:#e9b99c;
+  border:3px solid #172033
+}
+
+.hair{
+  position:absolute;
+  top:-8px;
+  left:20px;
+  width:57px;
+  height:43px;
+  background:currentColor;
+  clip-path:polygon(
+    0 90%,
+    18% 20%,
+    32% 60%,
+    45% 0,
+    58% 48%,
+    78% 5%,
+    100% 78%,
+    72% 60%,
+    53% 90%,
+    28% 60%
+  )
+}
+
+.torso{
+  position:absolute;
+  top:43px;
+  left:19px;
+  width:57px;
+  height:70px;
+  border-radius:16px;
+  background:linear-gradient(135deg,currentColor,#263755);
+  border:3px solid #11192a
+}
+
+.arm,.leg{
+  position:absolute;
+  border-radius:20px
+}
+
+.arm{
+  top:50px;
+  width:15px;
+  height:60px;
+  background:#d79d82
+}
+
+.arm.l{
+  left:7px;
+  transform:rotate(15deg)
+}
+
+.arm.r{
+  right:4px;
+  transform:rotate(-15deg)
+}
+
+.leg{
+  top:105px;
+  width:18px;
+  height:65px;
+  background:#26334c
+}
+
+.leg.l{
+  left:25px
+}
+
+.leg.r{
+  right:24px
+}
+
+.plate{
+  position:absolute;
+  bottom:-18px;
+  left:50%;
+  transform:translateX(-50%);
+  white-space:nowrap;
+  background:#070c14dd;
+  border:1px solid #40506c;
+  border-radius:20px;
+  padding:5px 9px;
+  font-size:12px;
+  font-weight:900
+}
+
+.p2 .plate{
+  transform:translateX(-50%) scaleX(-1)
+}
+
+#fx{
+  position:absolute;
+  inset:0;
+  z-index:10;
+  pointer-events:none
+}
+
+.flash{
+  position:absolute;
+  inset:0;
+  background:white;
+  animation:flash .2s
+}
+
+.slash{
+  position:absolute;
+  width:230px;
+  height:8px;
+  background:linear-gradient(
+    90deg,
+    transparent,
+    #fff,
+    #73eaff,
+    transparent
+  );
+  filter:drop-shadow(0 0 12px white);
+  animation:slash .35s
+}
+
+.damage{
+  position:absolute;
+  color:#fff;
+  font-size:36px;
+  font-weight:1000;
+  text-shadow:0 3px 4px #000;
+  animation:up .7s forwards
+}
+
+.fighter.hit{
+  animation:hit .3s
+}
+
+.fighter.attack{
+  animation:attack .4s
+}
+
+.ko{
+  animation:ko .7s forwards
+}
+
+.buttons{
+  position:absolute;
+  z-index:12;
+  bottom:12px;
+  left:10px;
+  right:10px;
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  flex-wrap:wrap
+}
+
+.special{
+  background:#bd8cff
+}
+
+.heal{
+  background:#69e6a0
+}
+
+.auto-row{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  margin-top:10px
+}
+
+.auto-row label{
+  background:#0a111e;
+  border:1px solid #33445f;
+  border-radius:12px;
+  padding:9px 12px
+}
+
+.auto-row input{
+  accent-color:#61ddff;
+  transform:scale(1.2);
+  margin-right:7px
+}
+
+.auto-row select{
+  width:auto;
+  padding:8px
+}
+
+.auto-stats{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:10px;
+  color:#b9c7dc;
+  font-size:13px
+}
+
+.auto-stats span{
+  background:#0a111e;
+  border:1px solid #293952;
+  border-radius:999px;
+  padding:7px 10px
+}
+
+@keyframes pulse{
+  50%{
+    transform:scale(1.15)
+  }
+}
+
+@keyframes attack{
+  35%{
+    transform:translateX(90px)
+  }
+  60%{
+    transform:translateX(120px) scale(1.08)
+  }
+}
+
+@keyframes hit{
+  30%{
+    transform:translateX(-20px);
+    filter:brightness(2)
+  }
+}
+
+@keyframes ko{
+  to{
+    transform:translateY(70px) rotate(80deg);
+    opacity:.25
+  }
+}
+
+@keyframes flash{
+  to{
+    opacity:0
+  }
+}
+
+@keyframes slash{
+  from{
+    left:-240px;
+    top:55%
+  }
+  to{
+    left:100%;
+    top:30%;
+    opacity:0
+  }
+}
+
+@keyframes up{
+  to{
+    transform:translateY(-70px);
+    opacity:0
+  }
+}
+
+@media(max-width:650px){
+
+  .setup{
+    grid-template-columns:1fr
+  }
+
+  .arena{
+    height:500px
+  }
+
+  .p1{
+    left:1%
+  }
+
+  .p2{
+    right:1%
+  }
+}
 </style>
 </head>
+
 <body>
-<header><h1>⚡ ULTIMATE ANIME TOURNAMENT</h1><p>20 combattants • tournoi • duels personnalisés</p></header>
-<div class="app">
-<nav>
-<button class="main" data-page="roster">Personnages</button>
-<button data-page="tournament">Tournoi</button>
-<button data-page="fight">Combat 1 VS 1</button>
-</nav>
 
-<section id="roster" class="page active"><div id="rosterGrid" class="grid"></div></section>
+<div id="app">
 
-<section id="tournament" class="page">
-<div class="controls"><button id="start" class="main">🏆 Lancer le tournoi</button><button id="reset">↻ Réinitialiser</button></div>
-<p class="center muted">Le classement que tu as donné sert de base à la puissance. Un personnage moins bien classé peut exceptionnellement créer une surprise.</p>
-<div id="bracket" class="bracket"></div>
-</section>
+<h1>⚡ Ultimate Anime Tournament</h1>
 
-<section id="fight" class="page">
-<div class="controls">
-<select id="p1"></select><b>VS</b><select id="p2"></select>
-<button id="prepare" class="main">Préparer le combat</button>
+<div class="panel setup">
+
+<div class="card">
+
+<b>🔵 Joueur 1</b>
+
+<select id="s1">
+<option>RYUZEN</option>
+<option>KAIRO</option>
+<option>AKUMA</option>
+</select>
+
+<div class="preview">⚡</div>
+
 </div>
-<div id="arena"></div>
-</section>
+
+<div class="card">
+
+<b>🔴 Joueur 2</b>
+
+<select id="s2">
+<option>VEYRA</option>
+<option>NOX</option>
+<option>MIRA</option>
+</select>
+
+<div class="preview">🔥</div>
+
 </div>
+
+</div>
+
+
+<div class="panel auto-panel">
+
+<b>🤖 Système d'automatisme</b>
+
+<div class="auto-row">
+
+<label>
+<input type="checkbox" id="autoMode">
+Combat automatique
+</label>
+
+<label>
+Vitesse
+
+<select id="speed">
+
+<option value="1400">
+Lent
+</option>
+
+<option value="850" selected>
+Normal
+</option>
+
+<option value="450">
+Rapide
+</option>
+
+<option value="220">
+Ultra
+</option>
+
+</select>
+
+</label>
+
+</div>
+
+<div class="auto-stats">
+
+<span>
+⚡ Ki J1:
+<b id="ki1">0</b>/100
+</span>
+
+<span>
+⚡ Ki J2:
+<b id="ki2">0</b>/100
+</span>
+
+<span>
+🔥 Combo:
+<b id="combo">0</b>
+</span>
+
+</div>
+
+</div>
+
+
+<div class="arena" id="arena">
+
+<div class="moon"></div>
+
+<div class="ground"></div>
+
+
+<div class="hud">
+
+<div class="hpbox">
+
+<b id="n1">
+RYUZEN
+</b>
+
+<div class="hp">
+<i id="h1"></i>
+</div>
+
+</div>
+
+
+<div class="vs">
+VS
+</div>
+
+
+<div class="hpbox right">
+
+<b id="n2">
+VEYRA
+</b>
+
+<div class="hp">
+<i id="h2"></i>
+</div>
+
+</div>
+
+</div>
+
+
+<div class="fighter p1" id="f1">
+
+<div class="body">
+
+<div class="aura"></div>
+
+<div class="hair"></div>
+
+<div class="head"></div>
+
+<div class="torso"></div>
+
+<div class="arm l"></div>
+
+<div class="arm r"></div>
+
+<div class="leg l"></div>
+
+<div class="leg r"></div>
+
+</div>
+
+<div class="plate" id="pl1">
+RYUZEN
+</div>
+
+</div>
+
+
+<div class="fighter p2" id="f2">
+
+<div class="body">
+
+<div class="aura"></div>
+
+<div class="hair"></div>
+
+<div class="head"></div>
+
+<div class="torso"></div>
+
+<div class="arm l"></div>
+
+<div class="arm r"></div>
+
+<div class="leg l"></div>
+
+<div class="leg r"></div>
+
+</div>
+
+<div class="plate" id="pl2">
+VEYRA
+</div>
+
+</div>
+
+
+<div id="fx"></div>
+
+
+<div class="buttons">
+
+<button class="btn" onclick="attack(false)">
+👊 Coup
+</button>
+
+<button class="btn special" onclick="attack(true)">
+💥 Technique spéciale
+</button>
+
+<button class="btn heal" onclick="heal()">
+✨ Récupérer du Ki
+</button>
+
+<button class="btn" onclick="reset()">
+🔄 Recommencer
+</button>
+
+</div>
+
+</div>
+
+
+<div class="panel">
+
+<b>📜 Combat</b>
+
+<div id="log">
+Choisis ton combattant et lance le premier coup !
+</div>
+
+</div>
+
+</div>
+
 
 <script>
-(function(){
-'use strict';
 
-const data=[
-["Rimuru Tempest",100,"Adaptation / Autorité ultime"],
-["Featherine",99,"Altération narrative"],
-["Hajun",98,"Puissance transcendante"],
-["Kami Tenchi",97,"Existence suprême"],
-["Yogiri Takatou",96,"Mort instantanée"],
-["Anos Voldigoad",91,"Résurrection / Source"],
-["Yhwach",86,"The Almighty"],
-["Akuto Sai",83,"Altération de réalité"],
-["Madoka Kaname",79,"Loi des cycles"],
-["Anti-Spiral",75,"Manipulation cosmique"],
-["Zeno",71,"Effacement"],
-["Goku",60,"Ultra Instinct"],
-["Saitama",57,"Force brute"],
-["Giorno (GER)",54,"Retour à zéro"],
-["Sinbad",51,"Pouvoir des Djinns"],
-["Kaguya",45,"Dimensions / Chakra"],
-["Aizen",40,"Hypnose parfaite"],
-["Sukuna",34,"Domaine / Techniques maudites"],
-["Madara",31,"Rinnegan / Six Paths"],
-["Kaido",28,"Endurance / Haki"]
-];
+const power={
+RYUZEN:18,
+KAIRO:20,
+AKUMA:22,
+VEYRA:19,
+NOX:21,
+MIRA:17
+};
 
-const fighters=data.map(function(x,i){
- return {id:i,name:x[0],power:x[1],ability:x[2],rank:i+1};
-});
+let a=100;
+let b=100;
 
-function $(id){return document.getElementById(id);}
+let kiA=0;
+let kiB=0;
 
-function page(id){
- document.querySelectorAll('.page').forEach(function(x){x.classList.remove('active');});
- $(id).classList.add('active');
+let over=false;
+let combo=0;
+let timer=null;
+let turn=1;
+
+
+const $=x=>document.getElementById(x);
+
+
+function bars(){
+
+  $("h1").style.width=a+"%";
+
+  $("h2").style.width=b+"%";
+
+  $("ki1").textContent=Math.round(kiA);
+
+  $("ki2").textContent=Math.round(kiB);
+
+  $("combo").textContent=combo;
+
 }
 
-document.querySelectorAll('nav button').forEach(function(btn){
- btn.addEventListener('click',function(){page(btn.dataset.page);});
-});
 
-function renderRoster(){
- $('rosterGrid').innerHTML=fighters.map(function(f){
-  return '<article class="card">'+
-   '<div class="rank">#'+f.rank+' • PUISSANCE '+f.power+'</div>'+
-   '<div class="name">'+f.name+'</div>'+
-   '<div class="bar"><i style="width:'+f.power+'%"></i></div>'+
-   '<p>'+f.ability+'</p>'+
-  '</article>';
- }).join('');
+function names(){
+
+  let x=$("s1").value;
+
+  let y=$("s2").value;
+
+  $("n1").textContent=x;
+
+  $("n2").textContent=y;
+
+  $("pl1").textContent=x;
+
+  $("pl2").textContent=y;
+
 }
 
-function fillSelects(){
- ['p1','p2'].forEach(function(id){
-  $(id).innerHTML=fighters.map(function(f){
-   return '<option value="'+f.id+'">'+f.name+'</option>';
-  }).join('');
- });
- $('p2').value='1';
+
+function log(t){
+
+  $("log").innerHTML=
+    t+
+    "<br>"+
+    $("log").innerHTML;
+
 }
 
-function winner(a,b){
- let chance=a.power/(a.power+b.power);
- chance=0.90*chance+0.05;
- return Math.random()<chance?a:b;
-}
 
-function fight(a,b){
- return winner(a,b);
-}
+function effect(target,dmg,kind="hit"){
 
-function runTournament(){
- let current=fighters.slice();
- let rounds=[];
- // 20 -> 16 : quatre barrages
- let barrage=[];
- for(let i=0;i<4;i++){
-  let a=current.pop(), b=current.pop();
-  barrage.push([a,b,winner(a,b)]);
- }
- rounds.push({title:'Barrages',matches:barrage});
- current=current.concat(barrage.map(function(x){return x[2];}));
+  let el=$(target);
 
- const titles=['Huitièmes','Quarts','Demi-finales','Finale'];
- let r=0;
- while(current.length>1){
-  let matches=[],next=[];
-  for(let i=0;i<current.length;i+=2){
-   let a=current[i],b=current[i+1],w=winner(a,b);
-   matches.push([a,b,w]); next.push(w);
+  el.classList.remove("hit","attack");
+
+  void el.offsetWidth;
+
+  el.classList.add(
+    kind==="attack" ?
+    "attack" :
+    "hit"
+  );
+
+
+  let r=el.getBoundingClientRect();
+
+  let ar=$("arena").getBoundingClientRect();
+
+
+  let d=document.createElement("div");
+
+  d.className="damage";
+
+  d.textContent=
+    dmg>0 ?
+    "-"+dmg :
+    "+"+(-dmg);
+
+
+  d.style.left=
+    (r.left-ar.left+50)+"px";
+
+  d.style.top=
+    (r.top-ar.top+50)+"px";
+
+
+  if(dmg<0){
+
+    d.style.color="#69e6a0";
+
   }
-  rounds.push({title:titles[r]||'Finale',matches:matches});
-  current=next;r++;
- }
- renderBracket(rounds,current[0]);
+
+
+  $("fx").append(d);
+
+
+  if(dmg>0){
+
+    let s=document.createElement("div");
+
+    s.className="slash";
+
+    $("fx").append(s);
+
+
+    let f=document.createElement("div");
+
+    f.className="flash";
+
+    $("fx").append(f);
+
+
+    setTimeout(()=>{
+
+      s.remove();
+
+      f.remove();
+
+    },500);
+
+  }
+
+
+  setTimeout(()=>d.remove(),800);
+
 }
 
-function renderBracket(rounds,champion){
- $('bracket').innerHTML=rounds.map(function(round){
-  return '<div class="round"><h3>'+round.title+'</h3>'+
-   round.matches.map(function(m){
-    return '<div class="match">'+
-      '<div class="'+(m[2].id===m[0].id?'win':'lose')+'">'+m[0].name+'</div>'+
-      '<div class="muted center">VS</div>'+
-      '<div class="'+(m[2].id===m[1].id?'win':'lose')+'">'+m[1].name+'</div>'+
-      '<div class="muted">🏆 '+m[2].name+'</div>'+
-    '</div>';
-   }).join('')+'</div>';
- }).join('')+
- '<div class="card center" style="min-width:210px;height:max-content"><div class="rank">CHAMPION</div><div class="name">🏆 '+champion.name+'</div><p>'+champion.ability+'</p></div>';
+
+function gainKi(side,amount){
+
+  if(side===1){
+
+    kiA=
+      Math.min(
+        100,
+        kiA+amount
+      );
+
+  }else{
+
+    kiB=
+      Math.min(
+        100,
+        kiB+amount
+      );
+
+  }
+
 }
+
+
+function attack(special=false){
+
+  if(over || turn!==1)
+    return;
+
+
+  let p=$("s1").value;
+
+
+  let useUltimate=
+    kiA>=100 &&
+    special;
+
+
+  let dmg;
+
+
+  if(useUltimate){
+
+    dmg=
+      power[p]+32;
+
+  }else{
+
+    dmg=
+      (
+        special ?
+        power[p]+13 :
+        power[p]-3
+      )
+      +
+      Math.floor(
+        Math.random()*8
+      );
+
+  }
+
+
+  if(useUltimate)
+    kiA=0;
+
+
+  b=Math.max(
+    0,
+    b-dmg
+  );
+
+
+  gainKi(
+    1,
+    useUltimate ?
+    8 :
+    16
+  );
+
+
+  combo++;
+
+
+  effect(
+    "f1",
+    0,
+    "attack"
+  );
+
+
+  effect(
+    "f2",
+    dmg
+  );
+
+
+  log(
+    "🔵 "+
+    p+
+    (
+      useUltimate ?
+      " déclenche son ULTIME ⚡" :
+      " attaque"
+    )+
+    " et inflige "+
+    dmg+
+    " dégâts !"
+  );
+
+
+  bars();
+
+
+  if(b<=0)
+    return win(p);
+
+
+  turn=2;
+
+  scheduleAI();
+
+}
+
+
+function heal(){
+
+  if(over || turn!==1)
+    return;
+
+
+  let p=$("s1").value;
+
+
+  let n=
+    10+
+    Math.floor(
+      Math.random()*9
+    );
+
+
+  a=Math.min(
+    100,
+    a+n
+  );
+
+
+  kiA=
+    Math.min(
+      100,
+      kiA+10
+    );
+
+
+  combo=0;
+
+
+  effect(
+    "f1",
+    -n
+  );
+
+
+  log(
+    "✨ "+
+    p+
+    " récupère "+
+    n+
+    " PV."
+  );
+
+
+  bars();
+
+
+  turn=2;
+
+  scheduleAI();
+
+}
+
+
+function ai(){
+
+  if(over)
+    return;
+
+
+  let p=$("s2").value;
+
+
+  let useUltimate=
+    kiB>=100 &&
+    Math.random()<.7;
+
+
+  let special=
+    useUltimate ||
+    Math.random()<.35;
+
+
+  let dmg;
+
+
+  if(useUltimate){
+
+    dmg=
+      power[p]+30;
+
+  }else{
+
+    dmg=
+      (
+        special ?
+        power[p]+9 :
+        power[p]-3
+      )
+      +
+      Math.floor(
+        Math.random()*8
+      );
+
+  }
+
+
+  if(useUltimate)
+    kiB=0;
+
+
+  a=Math.max(
+    0,
+    a-dmg
+  );
+
+
+  gainKi(
+    2,
+    useUltimate ?
+    8 :
+    17
+  );
+
+
+  combo=0;
+
+
+  effect(
+    "f2",
+    0,
+    "attack"
+  );
+
+
+  effect(
+    "f1",
+    dmg
+  );
+
+
+  log(
+    "🔴 "+
+    p+
+    (
+      useUltimate ?
+      " lance son ULTIME 🔥" :
+      " riposte"
+    )+
+    " : -"+
+    dmg+
+    " PV."
+  );
+
+
+  bars();
+
+
+  if(a<=0)
+    return win(p);
+
+
+  turn=1;
+
+
+  if(
+    $("autoMode").checked
+  ){
+
+    scheduleAI();
+
+  }
+
+}
+
+
+function scheduleAI(){
+
+  clearTimeout(timer);
+
+
+  timer=
+    setTimeout(()=>{
+
+      if(over)
+        return;
+
+
+      if(
+        $("autoMode").checked
+      ){
+
+        autoPlayer();
+
+      }else{
+
+        ai();
+
+      }
+
+    },
+    Number(
+      $("speed").value
+    ));
+
+}
+
+
+function autoPlayer(){
+
+  if(over)
+    return;
+
+
+  let r=
+    Math.random();
+
+
+  if(
+    kiA>=100 &&
+    r<.65
+  ){
+
+    attack(true);
+
+  }else if(
+    a<35 &&
+    r<.28
+  ){
+
+    heal();
+
+  }else{
+
+    attack(
+      r<.34
+    );
+
+  }
+
+}
+
+
+function win(w){
+
+  over=true;
+
+  clearTimeout(timer);
+
+
+  let loser=
+    w===$("s1").value ?
+    "f2" :
+    "f1";
+
+
+  $(loser).classList.add(
+    "ko"
+  );
+
+
+  log(
+    "🏆 VICTOIRE : "+
+    w+
+    " !"
+  );
+
+
+  let v=
+    document.createElement(
+      "div"
+    );
+
+
+  v.className="damage";
+
+  v.textContent=
+    "🏆 VICTOIRE !";
+
+
+  v.style.left="50%";
+
+  v.style.top="42%";
+
+  v.style.fontSize=
+    "clamp(32px,8vw,65px)";
+
+  v.style.transform=
+    "translateX(-50%)";
+
+
+  $("fx").append(v);
+
+}
+
 
 function reset(){
- $('bracket').innerHTML='<div class="card center">Clique sur « Lancer le tournoi ».</div>';
+
+  clearTimeout(timer);
+
+
+  a=100;
+
+  b=100;
+
+  kiA=0;
+
+  kiB=0;
+
+  combo=0;
+
+  over=false;
+
+  turn=1;
+
+
+  $("f1").classList.remove(
+    "ko"
+  );
+
+  $("f2").classList.remove(
+    "ko"
+  );
+
+
+  names();
+
+  bars();
+
+
+  $("log").textContent=
+    "🎮 Nouveau combat !";
+
+
+  if(
+    $("autoMode").checked
+  ){
+
+    scheduleAI();
+
+  }
+
 }
 
-let state=null;
 
-function prepare(){
- let a=fighters[Number($('p1').value)];
- let b=fighters[Number($('p2').value)];
- if(a.id===b.id){alert('Choisis deux personnages différents.');return;}
- state={a:{...a,hp:100},b:{...b,hp:100},turn:0,log:['⚔️ Le duel commence !']};
- renderFight();
-}
+$("s1").onchange=reset;
 
-function turn(){
- if(!state || state.a.hp<=0 || state.b.hp<=0)return;
- let attacker=state.turn%2===0?state.a:state.b;
- let defender=state.turn%2===0?state.b:state.a;
- let damage=(5+attacker.power*0.055)*(0.8+Math.random()*0.4);
- let critical=Math.random()<0.12;
- if(critical)damage*=1.8;
- defender.hp=Math.max(0,defender.hp-damage);
- state.log.push((critical?'✨ COUP CRITIQUE — ':'• ')+attacker.name+' inflige '+Math.round(damage)+' dégâts.');
- if(defender.hp===0)state.log.push('🏆 '+attacker.name+' gagne le duel !');
- state.turn++;
- renderFight();
-}
+$("s2").onchange=reset;
 
-function auto(){
- let timer=setInterval(function(){
-  if(!state || state.a.hp<=0 || state.b.hp<=0){clearInterval(timer);return;}
-  turn();
- },350);
-}
 
-function fighterBox(f){
- return '<div class="fighter"><div class="icon">⚡</div><h2>'+f.name+'</h2><div class="muted">'+f.ability+'</div>'+
- '<div class="hp"><i style="width:'+f.hp+'%"></i></div><b>'+Math.round(f.hp)+' HP</b></div>';
-}
+$("autoMode").onchange=()=>{
 
-function renderFight(){
- $('arena').innerHTML='<div class="arena">'+
- fighterBox(state.a)+
- '<div><div class="log" id="combatLog">'+state.log.map(function(x){return '<div>'+x+'</div>';}).join('')+'</div>'+
- '<div class="controls"><button id="one">Tour suivant</button><button id="auto" class="main">⚡ Automatique</button></div></div>'+
- fighterBox(state.b)+'</div>';
- $('one').addEventListener('click',turn);
- $('auto').addEventListener('click',auto);
- let log=$('combatLog');log.scrollTop=log.scrollHeight;
-}
+  clearTimeout(timer);
 
-$('start').addEventListener('click',runTournament);
-$('reset').addEventListener('click',reset);
-$('prepare').addEventListener('click',prepare);
-renderRoster();fillSelects();reset();
-})();
+  turn=1;
+
+
+  if(
+    $("autoMode").checked &&
+    !over
+  ){
+
+    scheduleAI();
+
+  }
+
+};
+
+
+$("speed").onchange=()=>{
+
+  if(
+    $("autoMode").checked &&
+    !over
+  ){
+
+    scheduleAI();
+
+  }
+
+};
+
+
+reset();
+
 </script>
+
 </body>
 </html>
